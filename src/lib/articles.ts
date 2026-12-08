@@ -66,7 +66,7 @@ export async function getCatalogCards(): Promise<ArticleCardItem[]> {
     );
 
     const result = await Promise.race([queryPromise, timeoutPromise]);
-    const rows = (result.data || []) as SupabaseArticleRow[];
+    const rows = ((result as { data?: unknown }).data || []) as SupabaseArticleRow[];
 
     const extraCards: ArticleCardItem[] = rows
       .filter((row) => row.slug && !curatedSlugs.has(row.slug))
@@ -98,8 +98,9 @@ export async function getSupabaseArticleBySlug(slug: string): Promise<SupabaseAr
     );
 
     const result = await Promise.race([queryPromise, timeoutPromise]);
-    if (!result.error && result.data) {
-      return result.data as SupabaseArticleRow;
+    const typed = result as { data?: unknown; error?: unknown };
+    if (!typed.error && typed.data) {
+      return typed.data as SupabaseArticleRow;
     }
     return null;
   } catch {

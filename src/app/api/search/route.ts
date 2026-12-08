@@ -2,11 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { searchCuratedGuides } from '@/data/guides';
 import { getSupabaseClient } from '@/lib/articles';
 
+interface SearchResultEntry {
+  slug: string;
+  title: string;
+  shortName: string;
+  category: string;
+  language: string;
+  indiaPriceRange: string;
+  globalPriceRange: string;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const query = (searchParams.get('q') || '').trim();
 
-  const curatedMatches = searchCuratedGuides(query, 6).map((guide) => ({
+  const curatedMatches: SearchResultEntry[] = searchCuratedGuides(query, 6).map((guide) => ({
     slug: guide.slug,
     title: guide.title,
     shortName: guide.shortName,
@@ -34,7 +44,7 @@ export async function GET(request: NextRequest) {
       );
 
       const result = await Promise.race([queryPromise, timeoutPromise]);
-      const rows = (result.data || []) as Array<{
+      const rows = ((result as { data?: unknown }).data || []) as Array<{
         slug: string;
         title: string;
         category?: string;
