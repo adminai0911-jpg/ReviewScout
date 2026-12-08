@@ -21,8 +21,7 @@ export interface ArticleCardItem {
   globalPriceRange?: string;
 }
 
-const DEFAULT_FALLBACK_IMG =
-  'https://images.unsplash.com/photo-1550009158-9effb66236b2?w=1000&q=80';
+const DEFAULT_FALLBACK_IMG = '/images/guide-fallback.svg';
 
 export default function ArticleGrid({
   initialArticles,

@@ -27,9 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: 'https://images.unsplash.com/photo-1550009158-9effb66236b2?w=1200&q=80',
-          width: 1200,
-          height: 630,
+          url: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=1000&q=80',
+          width: 1000,
+          height: 667,
           alt: 'ReviewScout Buyer Guides',
         },
       ],

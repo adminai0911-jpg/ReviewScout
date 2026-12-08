@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import MarketToggle from '@/components/MarketToggle';
+import HeaderSearchButton from '@/components/HeaderSearchButton';
 import { getNavigationCategories } from '@/lib/articles';
 
 interface SiteHeaderProps {
@@ -51,7 +52,8 @@ export default function SiteHeader({
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <HeaderSearchButton />
           <div className="hidden sm:block">
             <MarketToggle compact />
           </div>

@@ -53,6 +53,11 @@ export default function FlashDealsStorefront() {
                 <img
                   src={guide.image}
                   alt={guide.shortName}
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith('/images/guide-fallback.svg')) {
+                      e.currentTarget.src = '/images/guide-fallback.svg';
+                    }
+                  }}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#090d16] via-[#090d16]/30 to-transparent" />

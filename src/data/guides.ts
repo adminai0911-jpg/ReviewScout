@@ -58,8 +58,20 @@ const IMG_SPEAKER =
   'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=1000&q=80';
 const IMG_KITCHEN =
   'https://images.unsplash.com/photo-1626808642875-0aa545482dfb?auto=format&fit=crop&w=1000&q=80';
-const IMG_TECH =
-  'https://images.unsplash.com/photo-1550009158-9effb66236b2?auto=format&fit=crop&w=1000&q=80';
+const IMG_LAPTOP =
+  'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=1000&q=80';
+const IMG_DESK =
+  'https://images.unsplash.com/photo-1566476927456-446189d7b1ca?auto=format&fit=crop&w=1000&q=80';
+const IMG_PERIPHERAL =
+  'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=1000&q=80';
+const IMG_CAMERA =
+  'https://images.unsplash.com/photo-1527935168229-c1cc0bdfa662?auto=format&fit=crop&w=1000&q=80';
+const IMG_ACTION_CAM =
+  'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1000&q=80';
+const IMG_WATCH =
+  'https://images.unsplash.com/photo-1434494343833-76b479733705?auto=format&fit=crop&w=1000&q=80';
+const IMG_WATCH_ALT =
+  'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1000&q=80';
 
 export const CATEGORY_META: Record<
   CategorySlug,
@@ -505,7 +517,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'computing',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_LAPTOP,
     badge: 'Best Everyday Laptop',
     budgetTier: 'premium',
     useCases: ['work', 'everyday'],
@@ -571,7 +583,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'computing',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_DESK,
     badge: 'Creator & Study Pick',
     budgetTier: 'midrange',
     useCases: ['work', 'everyday'],
@@ -634,7 +646,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'computing',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_LAPTOP,
     badge: 'Windows Ultrabook',
     budgetTier: 'premium',
     useCases: ['work', 'performance'],
@@ -697,7 +709,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'computing',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_DESK,
     badge: 'Bundled S-Pen Value',
     budgetTier: 'midrange',
     useCases: ['work', 'everyday'],
@@ -761,7 +773,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'computing',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_PERIPHERAL,
     badge: 'Desk Ergonomics #1',
     budgetTier: 'budget',
     useCases: ['work'],
@@ -824,7 +836,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'computing',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_PERIPHERAL,
     badge: '1440p IPS Sweet Spot',
     budgetTier: 'midrange',
     useCases: ['performance', 'work'],
@@ -889,7 +901,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'cameras',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_CAMERA,
     badge: 'YouTube Creator Favorite',
     budgetTier: 'midrange',
     useCases: ['performance', 'work'],
@@ -952,7 +964,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'cameras',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_CAMERA,
     badge: 'Best Travel Drone',
     budgetTier: 'premium',
     useCases: ['performance'],
@@ -1017,7 +1029,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'cameras',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_ACTION_CAM,
     badge: 'Motovlog & Adventure',
     budgetTier: 'midrange',
     useCases: ['performance', 'everyday'],
@@ -1080,7 +1092,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'cameras',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_ACTION_CAM,
     badge: '360° Creative Angles',
     budgetTier: 'midrange',
     useCases: ['performance'],
@@ -1145,7 +1157,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'wearables',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_WATCH,
     badge: 'Best Smartwatch for iPhone',
     budgetTier: 'midrange',
     useCases: ['everyday', 'performance'],
@@ -1209,7 +1221,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'wearables',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_WATCH_ALT,
     badge: 'Endurance Athlete Pick',
     budgetTier: 'premium',
     useCases: ['performance'],
@@ -1272,7 +1284,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'wearables',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_WATCH,
     badge: 'Best Slim Fitness Band',
     budgetTier: 'budget',
     useCases: ['everyday'],
@@ -1335,7 +1347,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'wearables',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_WATCH_ALT,
     badge: 'Best Android Dress Watch',
     budgetTier: 'midrange',
     useCases: ['everyday', 'work'],
@@ -1593,7 +1605,7 @@ export const CURATED_GUIDES: CuratedGuide[] = [
     categorySlug: 'smart-home',
     language: 'en',
     date: '2026-10-08',
-    image: IMG_TECH,
+    image: IMG_DESK,
     badge: 'Laptop + Phone Travel Essential',
     budgetTier: 'budget',
     useCases: ['work', 'everyday'],
