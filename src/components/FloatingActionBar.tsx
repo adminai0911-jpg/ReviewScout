@@ -1,99 +1,236 @@
 'use client';
 
-import { useState } from 'react';
-import { Share2, Search, MessageCircle, X } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
+import { Share2, Search, MessageCircle, X, ArrowRight } from 'lucide-react';
+import { searchCuratedGuides } from '@/data/guides';
+import { SITE_CONFIG } from '@/lib/site';
+import { useMarketRegion } from '@/lib/useMarketRegion';
+
+interface SearchResultItem {
+  slug: string;
+  title: string;
+  shortName?: string;
+  category: string;
+  indiaPriceRange?: string;
+  globalPriceRange?: string;
+}
+
+const POPULAR_CATEGORIES = [
+  { label: 'Audio', href: '/en/category/audio' },
+  { label: 'Computing', href: '/en/category/computing' },
+  { label: 'Cameras', href: '/en/category/cameras' },
+  { label: 'Wearables', href: '/en/category/wearables' },
+  { label: 'Home & Kitchen', href: '/en/category/smart-home' },
+];
 
 export default function FloatingActionBar() {
+  const { market } = useMarketRegion();
   const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [apiState, setApiState] = useState<{
+    query: string;
+    items: SearchResultItem[];
+  } | null>(null);
+  const [searchingQuery, setSearchingQuery] = useState<string | null>(null);
 
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://review-scout-pi.vercel.app';
-  const shareTitle = typeof window !== 'undefined' ? document.title : 'Check out this awesome gear!';
+  const trimmedQuery = query.trim();
 
-  const handleShare = (platform: string) => {
+  const localResults = useMemo<SearchResultItem[]>(
+    () => searchCuratedGuides(trimmedQuery, trimmedQuery ? 6 : 5),
+    [trimmedQuery]
+  );
+
+  useEffect(() => {
+    if (!trimmedQuery) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setSearchingQuery(trimmedQuery);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmedQuery)}`, {
+          signal: controller.signal,
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { results?: SearchResultItem[] };
+          if (Array.isArray(data.results)) {
+            setApiState({ query: trimmedQuery, items: data.results });
+          }
+        }
+      } catch {
+        // Keep local curated catalog results silently
+      } finally {
+        setSearchingQuery((prev) => (prev === trimmedQuery ? null : prev));
+      }
+    }, 200);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [trimmedQuery]);
+
+  const results =
+    trimmedQuery &&
+    apiState &&
+    apiState.query === trimmedQuery &&
+    apiState.items.length > 0
+      ? apiState.items
+      : localResults;
+  const searching = Boolean(trimmedQuery && searchingQuery === trimmedQuery);
+
+  const handleShare = (platform: 'twitter' | 'facebook' | 'whatsapp') => {
+    const shareUrl =
+      typeof window !== 'undefined' ? window.location.href : SITE_CONFIG.url;
+    const shareTitle =
+      typeof document !== 'undefined' ? document.title : 'ReviewScout Buying Guides';
+
     let url = '';
-    switch (platform) {
-      case 'twitter':
-        url = `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`;
-        break;
-      case 'facebook':
-        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-        break;
-      case 'whatsapp':
-        url = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareTitle + ' ' + shareUrl)}`;
-        break;
+    if (platform === 'twitter') {
+      url = `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`;
+    } else if (platform === 'facebook') {
+      url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+    } else {
+      url = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareTitle} ${shareUrl}`)}`;
     }
-    window.open(url, '_blank', 'width=600,height=400');
+    window.open(url, '_blank', 'width=600,height=400,noopener,noreferrer');
   };
 
   return (
     <>
-      {/* Floating Action Bar */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:left-auto md:right-6 z-50 flex md:flex-col items-center gap-4 glass-panel p-3 rounded-full md:rounded-[2rem] shadow-2xl animate-fade-in-up">
-        
-        {/* Share Toggle */}
-        <div className="relative group">
-          <button 
-            onClick={() => setIsOpen(!isOpen)}
-            className="p-3 rounded-full bg-indigo-500/20 hover:bg-indigo-500 text-white transition-all duration-300"
+      {/* Non-overlapping utility dock bottom-left (leaves right bottom open for chat button & readable mid-viewport) */}
+      <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-full border border-white/15 bg-slate-900/90 p-2 shadow-2xl backdrop-blur-xl">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="rounded-full bg-indigo-500/20 p-2.5 text-white transition-colors hover:bg-indigo-500"
+            aria-label="Share this guide"
+            title="Share guide"
           >
-            <Share2 className="w-5 h-5" />
+            <Share2 className="h-4 w-4" />
           </button>
-          
-          {/* Social Platforms Popup */}
+
           {isOpen && (
-            <div className="absolute bottom-16 md:bottom-auto md:right-16 md:top-0 left-1/2 -translate-x-1/2 md:translate-x-0 flex md:flex-col gap-2 p-2 glass-panel rounded-full md:rounded-[2rem]">
-              <button onClick={() => handleShare('whatsapp')} className="p-2 rounded-full bg-green-500 hover:scale-110 transition-transform">
-                <MessageCircle className="w-5 h-5 text-white" />
+            <div className="absolute bottom-14 left-0 flex gap-2 rounded-full border border-white/15 bg-slate-900/95 p-2 shadow-2xl">
+              <button
+                type="button"
+                onClick={() => handleShare('whatsapp')}
+                className="rounded-full bg-green-600 p-2 text-white transition-transform hover:scale-110"
+                aria-label="Share on WhatsApp"
+              >
+                <MessageCircle className="h-4 w-4" />
               </button>
-              <button onClick={() => handleShare('twitter')} className="p-2 rounded-full bg-black hover:scale-110 transition-transform">
-                <svg className="w-5 h-5 text-white fill-current" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+              <button
+                type="button"
+                onClick={() => handleShare('twitter')}
+                className="rounded-full bg-slate-800 p-2 text-white transition-transform hover:scale-110"
+                aria-label="Share on X"
+              >
+                <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
               </button>
-              <button onClick={() => handleShare('facebook')} className="p-2 rounded-full bg-blue-600 hover:scale-110 transition-transform">
-                <svg className="w-5 h-5 text-white fill-current" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+              <button
+                type="button"
+                onClick={() => handleShare('facebook')}
+                className="rounded-full bg-blue-600 p-2 text-white transition-transform hover:scale-110"
+                aria-label="Share on Facebook"
+              >
+                <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z" />
+                </svg>
               </button>
             </div>
           )}
         </div>
 
-        <div className="w-px h-8 md:w-8 md:h-px bg-white/20"></div>
+        <div className="h-6 w-px bg-white/15" />
 
-        {/* Search Toggle */}
-        <button 
+        <button
+          type="button"
           onClick={() => setIsSearchOpen(true)}
-          className="p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all duration-300"
+          className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20"
+          aria-label="Search ReviewScout guides"
         >
-          <Search className="w-5 h-5" />
+          <Search className="h-4 w-4" />
+          <span className="hidden sm:inline">Search Gear</span>
         </button>
       </div>
 
-      {/* Full Screen Search Modal */}
+      {/* Interactive Search Modal */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-xl flex items-center justify-center p-4">
-          <div className="absolute top-6 right-6">
-            <button onClick={() => setIsSearchOpen(false)} className="p-2 text-slate-400 hover:text-white">
-              <X className="w-8 h-8" />
-            </button>
-          </div>
-          
-          <div className="w-full max-w-3xl glass-panel rounded-3xl p-8 relative">
-            <h2 className="text-3xl font-heading font-bold text-white mb-6">Search ReviewScout</h2>
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-xl">
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen(false)}
+            className="absolute right-6 top-6 rounded-full bg-white/10 p-2 text-slate-300 hover:bg-white/20 hover:text-white"
+            aria-label="Close search"
+          >
+            <X className="h-6 w-6" />
+          </button>
+
+          <div className="w-full max-w-2xl rounded-3xl border border-white/15 bg-slate-900/95 p-6 shadow-2xl sm:p-8">
+            <h2 className="mb-4 text-2xl font-extrabold text-white">Search ReviewScout Guides</h2>
+
             <div className="relative">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 text-slate-400" />
-              <input 
-                type="text" 
-                placeholder="Find the perfect gear..." 
-                className="w-full pl-16 pr-6 py-5 rounded-2xl bg-white/10 border border-white/20 text-white text-xl placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search headphones, MacBook, Dyson, air fryer, Garmin..."
+                className="w-full rounded-2xl border border-white/15 bg-white/5 py-3.5 pl-12 pr-4 text-base text-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 autoFocus
               />
             </div>
-            <div className="mt-8 flex gap-3 flex-wrap">
-              <span className="text-sm text-slate-400 py-1">Popular:</span>
-              {['Laptops', 'Camping Gear', 'Headphones', 'Cameras', 'Smart Home'].map(term => (
-                <button key={term} className="px-4 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300 hover:bg-white/20 text-sm transition-colors">
-                  {term}
-                </button>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-400">Browse Categories:</span>
+              {POPULAR_CATEGORIES.map((cat) => (
+                <Link
+                  key={cat.href}
+                  href={cat.href}
+                  onClick={() => setIsSearchOpen(false)}
+                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white"
+                >
+                  {cat.label}
+                </Link>
               ))}
+            </div>
+
+            <div className="mt-6 max-h-80 space-y-2 overflow-y-auto pr-1">
+              {searching && (
+                <p className="text-xs text-slate-400">Searching catalog...</p>
+              )}
+              {results.length === 0 ? (
+                <p className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-400">
+                  No direct match for &ldquo;{query}&rdquo;. Try browsing one of the categories above.
+                </p>
+              ) : (
+                results.map((item) => (
+                  <Link
+                    key={item.slug}
+                    href={`/en/article/${item.slug}`}
+                    onClick={() => setIsSearchOpen(false)}
+                    className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 p-3.5 transition-colors hover:border-indigo-500/50 hover:bg-white/10"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-white">
+                        {item.shortName || item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-400">
+                        {item.category}
+                        {(market === 'IN' ? item.indiaPriceRange : item.globalPriceRange)
+                          ? ` • ${market === 'IN' ? item.indiaPriceRange : item.globalPriceRange}`
+                          : ''}
+                      </p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-indigo-400" />
+                  </Link>
+                ))
+              )}
             </div>
           </div>
         </div>

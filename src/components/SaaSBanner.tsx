@@ -1,45 +1,57 @@
-"use client";
+'use client';
 
-import React from 'react';
+import { buildGoUrl, SITE_CONFIG } from '@/lib/site';
+import { useMarketRegion } from '@/lib/useMarketRegion';
 
-// A dynamic banner that injects a high-ticket Amazon Prime Bounty affiliate link.
-// Amazon pays ~$3 per free trial signup, which converts incredibly well.
-export default function SaaSBanner() {
+export default function SaaSBanner({ category }: { category?: string }) {
+  const { market } = useMarketRegion();
+
+  const targetPrimeUrl =
+    market === 'IN'
+      ? `https://www.amazon.in/prime?tag=${SITE_CONFIG.affiliates.amazonInTag}`
+      : SITE_CONFIG.affiliates.amazonUsTag
+      ? `https://www.amazon.com/amazonprime?tag=${SITE_CONFIG.affiliates.amazonUsTag}`
+      : 'https://www.amazon.com/amazonprime';
+
   return (
-    <div className="my-12 relative overflow-hidden rounded-3xl shadow-2xl border border-sky-500/30 group not-prose">
-      {/* Dynamic Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-900 via-slate-900 to-sky-900 z-0"></div>
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-sky-500/20 rounded-full blur-[80px] z-0 group-hover:bg-sky-500/30 transition-all duration-700"></div>
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[60px] z-0 group-hover:bg-cyan-500/20 transition-all duration-700"></div>
+    <div className="not-prose group relative my-12 overflow-hidden rounded-3xl border border-sky-500/30 shadow-2xl">
+      <div className="absolute inset-0 z-0 bg-gradient-to-br from-blue-950 via-slate-900 to-sky-950" />
+      <div className="absolute left-1/2 top-0 z-0 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-sky-500/15 blur-[80px] transition-all duration-700 group-hover:bg-sky-500/25" />
 
-      <div className="relative z-10 flex flex-col md:flex-row items-center justify-between p-8 md:p-10 gap-8">
-        
-        <div className="text-center md:text-left flex-1">
-          <div className="inline-flex items-center gap-1.5 bg-sky-500/20 text-sky-200 px-3 py-1 rounded-full text-xs uppercase tracking-wider font-bold mb-4 border border-sky-500/30">
-            <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
-            Sponsored Partner
+      <div className="relative z-10 flex flex-col items-center justify-between gap-8 p-8 md:flex-row md:p-10">
+        <div className="flex-1 text-center md:text-left">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-200">
+            <span className="h-2 w-2 rounded-full bg-sky-400" />
+            {market === 'IN' ? 'India Prime Perks' : 'Global Prime Perks'}
+            {category ? ` • ${category}` : ''}
           </div>
-          
-          <h3 className="text-2xl md:text-3xl font-black text-white mb-3 tracking-tight">
-            Stop paying for shipping. <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">Get Amazon Prime Free.</span>
+
+          <h3 className="mb-3 text-2xl font-black tracking-tight text-white md:text-3xl">
+            Skip Shipping Fees &amp; Unlock{' '}
+            <span className="bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+              Early Sale Access
+            </span>
           </h3>
-          
-          <p className="text-slate-300 text-sm md:text-base leading-relaxed max-w-xl mx-auto md:mx-0">
-            Enjoy unlimited FREE Two-Day Shipping, exclusive access to movies, TV shows, and ad-free music. Claim your 30-Day Free Trial today.
+
+          <p className="mx-auto max-w-xl text-sm leading-relaxed text-slate-300 md:mx-0 md:text-base">
+            {market === 'IN'
+              ? 'Prime India members get free 1-day/same-day delivery across metro pin codes, early access to Great Indian Festival electronics drops, plus Prime Video.'
+              : 'Get fast free shipping, Prime Video streaming, and early access to seasonal hardware lightning deals across supported regional Amazon stores.'}
           </p>
         </div>
 
-        <div className="shrink-0 w-full md:w-auto">
-          {/* Real Amazon Affiliate Bounty Link */}
-          <a 
-            href="https://www.amazon.in/prime?tag=inamazon0f2-21" 
+        <div className="w-full shrink-0 md:w-auto">
+          <a
+            href={buildGoUrl(targetPrimeUrl, market)}
             target="_blank"
-            rel="noopener noreferrer"
-            className="block w-full text-center bg-white text-slate-900 hover:bg-sky-50 font-black text-lg py-4 px-8 rounded-xl shadow-[0_0_40px_rgba(255,255,255,0.2)] transition-all hover:scale-105 active:scale-95 border border-white"
+            rel="nofollow sponsored noopener"
+            className="block w-full rounded-xl border border-white bg-white px-8 py-4 text-center text-base font-black text-slate-900 shadow-lg transition-all hover:scale-[1.02] hover:bg-sky-50"
           >
-            Start 30-Day Free Trial
+            Check Prime {market === 'IN' ? 'India' : 'Offers'} →
           </a>
-          <p className="text-center text-xs text-slate-400 mt-3 font-medium">Cancel anytime. No commitment.</p>
+          <p className="mt-2.5 text-center text-xs font-medium text-slate-400">
+            Official Amazon affiliate link • Cancel anytime
+          </p>
         </div>
       </div>
     </div>

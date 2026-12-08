@@ -1,25 +1,11 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
-const locales = ['en', 'de', 'es', 'fr', 'it', 'pt', 'hi', 'zh', 'ja', 'ru', 'ar', 'ko']
-const defaultLocale = 'en'
-
-function getLocale(request: NextRequest) {
-  const acceptLanguage = request.headers.get('accept-language')
-  if (!acceptLanguage) return defaultLocale
-  
-  const preferredLocale = acceptLanguage.split(',')[0].split('-')[0].toLowerCase()
-  if (locales.includes(preferredLocale)) {
-    return preferredLocale
-  }
-  
-  return defaultLocale
-}
+const SUPPORTED_PREFIXES = ['en', 'de', 'es', 'fr', 'it', 'pt', 'hi', 'zh', 'ja', 'ru', 'ar', 'ko'];
 
 export function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname
-  
-  // Skip middleware for API routes, static files, and well-known paths
+  const pathname = request.nextUrl.pathname;
+
   if (
     pathname.startsWith('/api') ||
     pathname.startsWith('/_next') ||
@@ -30,27 +16,22 @@ export function proxy(request: NextRequest) {
     pathname === '/feed.xml' ||
     pathname === '/products.xml'
   ) {
-    return NextResponse.next()
+    return NextResponse.next();
   }
 
-  const pathnameHasLocale = locales.some(
+  const pathnameHasLocale = SUPPORTED_PREFIXES.some(
     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
-  )
+  );
 
-  // If locale is already present, pass through
   if (pathnameHasLocale) {
-    return NextResponse.next()
+    return NextResponse.next();
   }
 
-  // Detect locale and redirect
-  const locale = getLocale(request)
-
-  // Rewrite internally so Googlebot gets HTTP 200 without any redirect headers
-  return NextResponse.rewrite(
-    new URL(`/${locale}${pathname}`, request.url)
-  )
+  // Canonicalize unprefixed routes cleanly onto /en without creating thin multi-language clones
+  const targetPath = pathname === '/' ? '/en' : `/en${pathname}`;
+  return NextResponse.rewrite(new URL(targetPath, request.url));
 }
 
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|images|favicon.ico|_vercel).*)'],
-}
+};

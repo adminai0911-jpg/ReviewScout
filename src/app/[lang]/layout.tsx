@@ -1,52 +1,46 @@
-import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
-import Script from "next/script";
-import "@/app/globals.css";
+import type { Metadata } from 'next';
+import { Inter, Outfit } from 'next/font/google';
+import Script from 'next/script';
+import '@/app/globals.css';
+import { SITE_CONFIG } from '@/lib/site';
+import GlobalPromoBanner from '@/components/GlobalPromoBanner';
+import TrendingTicker from '@/components/TrendingTicker';
+import FloatingActionBar from '@/components/FloatingActionBar';
+import AIChatAgent from '@/components/AIChatAgent';
 
 const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+  variable: '--font-inter',
+  subsets: ['latin'],
 });
 
 const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
+  variable: '--font-outfit',
+  subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: "ReviewScout | Find the Perfect Gear",
-  description: "Expertly curated recommendations for every profession, hobby, and budget.",
+  metadataBase: new URL(SITE_CONFIG.url),
+  title: 'ReviewScout | Verified India & Global Tech Buying Guides',
+  description:
+    'Honest spec checks, India (₹) and Global ($) street price comparisons, and multi-retailer buying guides across audio, computing, cameras, wearables, and smart home.',
   other: {
-    "google-adsense-account": "ca-pub-4477459074077400"
+    'google-adsense-account': SITE_CONFIG.adsenseClient,
   },
   verification: {
-    google: "bc5hPzXstw6y8lpbiXYdEHfTSZkySuSi5XR-MD4lJZQ",
+    google: SITE_CONFIG.googleVerification,
   },
   alternates: {
-    canonical: 'https://review-scout-pi.vercel.app',
-    languages: {
-      'en-US': 'https://review-scout-pi.vercel.app',
-      'es-ES': 'https://review-scout-pi.vercel.app/es',
-      'fr-FR': 'https://review-scout-pi.vercel.app/fr',
-      'de-DE': 'https://review-scout-pi.vercel.app/de',
-      'pt-BR': 'https://review-scout-pi.vercel.app/pt',
-      'it-IT': 'https://review-scout-pi.vercel.app/it'
-    },
+    canonical: `${SITE_CONFIG.url}/en`,
   },
   openGraph: {
-    title: "ReviewScout | Find the Perfect Gear",
-    description: "Expertly curated recommendations for every profession, hobby, and budget.",
-    siteName: "review-scout-pi.vercel.app",
-    type: "website"
-  }
+    title: 'ReviewScout | Verified India & Global Tech Buying Guides',
+    description:
+      'Independent buyer guides with INR (₹) & USD ($) pricing context and trusted store comparisons.',
+    siteName: SITE_CONFIG.name,
+    url: `${SITE_CONFIG.url}/en`,
+    type: 'website',
+  },
 };
-
-import PushManager from "@/components/PushManager";
-import AIChatAgent from "@/components/AIChatAgent";
-import GlobalPromoBanner from "@/components/GlobalPromoBanner";
-import TrendingTicker from "@/components/TrendingTicker";
-import WebPushPrompt from "@/components/WebPushPrompt";
-import FloatingActionBar from "@/components/FloatingActionBar";
 
 export default async function RootLayout({
   children,
@@ -59,109 +53,89 @@ export default async function RootLayout({
   const lang = resolvedParams.lang || 'en';
 
   return (
-    <html
-      lang={lang}
-      className={`${inter.variable} ${outfit.variable} h-full antialiased`}
-    >
+    <html lang={lang} className={`${inter.variable} ${outfit.variable} h-full antialiased`}>
       <head>
         <link rel="icon" href="/favicon.ico" />
-        {/* Impact.com Verification */}
-        <meta name="impact-site-verification" content="b7f81974-6121-406a-af7d-a04020931ed0" />
-        {/* Google Analytics */}
-        <Script
-          strategy="afterInteractive"
-          src={`https://www.googletagmanager.com/gtag/js?id=G-KRL5RH2H00`}
-        />
-        <Script
-          id="google-analytics"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-KRL5RH2H00', {
-                page_path: window.location.pathname,
-              });
-            `,
-          }}
-        />
+        <meta name="impact-site-verification" content={SITE_CONFIG.impactVerification} />
+        {SITE_CONFIG.gaId && (
+          <>
+            <Script
+              strategy="afterInteractive"
+              src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.gaId}`}
+            />
+            <Script
+              id="google-analytics"
+              strategy="afterInteractive"
+              dangerouslySetInnerHTML={{
+                __html: `
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${SITE_CONFIG.gaId}', {
+                    page_path: window.location.pathname,
+                  });
+                `,
+              }}
+            />
+          </>
+        )}
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-slate-950 text-slate-100 overflow-x-hidden">
-        {/* Amazon OneLink script (Global Geo-Monetization) */}
-        <div id="amzn-assoc-ad-script-injection"></div>
-        <Script src="//z-na.amazon-adsystem.com/widgets/onejs?MarketPlace=US&adInstanceId=YOUR_AD_INSTANCE_ID" strategy="afterInteractive" />
+      <body className="flex min-h-full flex-col overflow-x-hidden bg-slate-950 font-sans text-slate-100">
+        {SITE_CONFIG.oneLinkAdInstanceId && (
+          <>
+            <div id="amzn-assoc-ad-script-injection" />
+            <Script
+              src={`https://z-na.amazon-adsystem.com/widgets/onejs?MarketPlace=US&adInstanceId=${SITE_CONFIG.oneLinkAdInstanceId}`}
+              strategy="afterInteractive"
+            />
+          </>
+        )}
 
         <GlobalPromoBanner />
         <TrendingTicker />
-        <WebPushPrompt />
-        
-        {/* Massive AI-GEO Global Schema */}
-        <Script id="global-schema" type="application/ld+json" strategy="beforeInteractive">
-          {`
-            {
-              "@context": "https://schema.org",
-              "@graph": [
+
+        <script
+          id="global-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@graph': [
                 {
-                  "@type": "WebSite",
-                  "@id": "https://review-scout-pi.vercel.app/#website",
-                  "url": "https://review-scout-pi.vercel.app",
-                  "name": "ReviewScout",
-                  "description": "Expertly curated AI-driven recommendations for every profession, hobby, and budget.",
-                  "publisher": {
-                    "@id": "https://review-scout-pi.vercel.app/#organization"
-                  },
-                  "inLanguage": "en-US"
+                  '@type': 'WebSite',
+                  '@id': `${SITE_CONFIG.url}/#website`,
+                  url: `${SITE_CONFIG.url}/en`,
+                  name: SITE_CONFIG.domainName,
+                  description:
+                    'Buyer guides comparing India and global tech, audio, camera, and home products.',
                 },
                 {
-                  "@type": "Organization",
-                  "@id": "https://review-scout-pi.vercel.app/#organization",
-                  "name": "ReviewScout",
-                  "url": "https://review-scout-pi.vercel.app",
-                  "logo": {
-                    "@type": "ImageObject",
-                    "url": "https://review-scout-pi.vercel.app/favicon.ico"
-                  },
-                  "sameAs": [
-                    "https://twitter.com/reviewscout",
-                    "https://www.linkedin.com/company/reviewscout"
-                  ]
-                }
-              ]
-            }
-          `}
-        </Script>
-        
-        {/* Analytics and Interactivity */}
-        <Script
-          strategy="lazyOnload"
-          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+                  '@type': 'Organization',
+                  '@id': `${SITE_CONFIG.url}/#organization`,
+                  name: SITE_CONFIG.domainName,
+                  url: `${SITE_CONFIG.url}/en`,
+                },
+              ],
+            }),
+          }}
         />
-        <Script strategy="lazyOnload" id="ga-script">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
-          `}
-        </Script>
 
-        {/* Google AdSense Verification Script */}
-        <Script 
-          async 
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4477459074077400" 
-          crossOrigin="anonymous" 
+        <Script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE_CONFIG.adsenseClient}`}
+          crossOrigin="anonymous"
           strategy="afterInteractive"
         />
 
         {children}
-        
+
         <FloatingActionBar />
-        <PushManager />
         <AIChatAgent />
 
-        {/* Skimlinks Global Monetization Script */}
-        <Script strategy="afterInteractive" src="https://s.skimresources.com/js/307054X1795329.skimlinks.js" />
+        <Script
+          strategy="afterInteractive"
+          src={`https://s.skimresources.com/js/${SITE_CONFIG.affiliates.skimlinksId}.skimlinks.js`}
+        />
       </body>
     </html>
   );

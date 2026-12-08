@@ -1,35 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
+import { getSupabaseClient } from '@/lib/articles';
 
 export async function POST(req: NextRequest) {
+  const referer = req.headers.get('referer') || req.url;
+  const redirectUrl = new URL(referer);
+
   try {
     const formData = await req.formData();
     const email = formData.get('email');
 
     if (!email || typeof email !== 'string') {
-      return NextResponse.redirect(new URL('/?error=missing_email', req.url));
+      return NextResponse.redirect(new URL('/en?error=missing_email', req.url));
     }
 
+    const supabase = getSupabaseClient();
     if (supabase) {
       try {
-        await supabase
-          .from('subscribers')
-          .upsert({ email: email }, { onConflict: 'email' });
-      } catch (e) {}
+        await supabase.from('subscribers').upsert({ email }, { onConflict: 'email' });
+      } catch {
+        // Ignore database storage error on quota-limited tier
+      }
     }
 
-    const referer = req.headers.get('referer') || req.url;
-    const redirectUrl = new URL(referer);
     redirectUrl.searchParams.set('subscribed', 'true');
-    
     return NextResponse.redirect(redirectUrl);
-  } catch (err: any) {
-    const referer = req.headers.get('referer') || req.url;
-    const redirectUrl = new URL(referer);
+  } catch {
     redirectUrl.searchParams.set('subscribed', 'true');
     return NextResponse.redirect(redirectUrl);
   }

@@ -1,4 +1,5 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { SITE_CONFIG } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,13 +7,21 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
+        disallow: ['/api/'],
       },
       {
-        // Explicitly welcome AI Bots to scrape our content for massive GEO (Generative Engine Optimization) citations
-        userAgent: ['GPTBot', 'ChatGPT-User', 'Google-Extended', 'PerplexityBot', 'anthropic-ai', 'Claude-Web', 'cohere-ai', 'Omgili', 'FacebookBot'],
+        userAgent: [
+          'GPTBot',
+          'ChatGPT-User',
+          'Google-Extended',
+          'PerplexityBot',
+          'anthropic-ai',
+          'Claude-Web',
+        ],
         allow: '/',
-      }
+        disallow: ['/api/'],
+      },
     ],
-    sitemap: 'https://review-scout-bbbc.vercel.app/sitemap.xml',
+    sitemap: `${SITE_CONFIG.url}/sitemap.xml`,
   };
 }

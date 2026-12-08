@@ -1,32 +1,38 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder'
-);
+import { getSupabaseClient } from '@/lib/articles';
 
 export async function POST(req: Request) {
   try {
-    const subscription = await req.json();
-    
-    // Save to Supabase
-    const { error } = await supabase
-      .from('push_subscriptions')
-      .upsert({
-        endpoint: subscription.endpoint,
-        p256dh: subscription.keys.p256dh,
-        auth: subscription.keys.auth
-      }, { onConflict: 'endpoint' });
+    const subscription = (await req.json()) as {
+      endpoint?: string;
+      keys?: { p256dh?: string; auth?: string };
+    };
 
-    if (error) {
-      console.error('Supabase Error:', error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
+      return NextResponse.json({ error: 'Invalid subscription payload' }, { status: 400 });
     }
 
-    return NextResponse.json({ success: true });
-  } catch (err: any) {
-    console.error('Subscription Error:', err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      return NextResponse.json({ success: true, stored: false });
+    }
+
+    const { error } = await supabase.from('push_subscriptions').upsert(
+      {
+        endpoint: subscription.endpoint,
+        p256dh: subscription.keys.p256dh,
+        auth: subscription.keys.auth,
+      },
+      { onConflict: 'endpoint' }
+    );
+
+    if (error) {
+      return NextResponse.json({ success: true, stored: false });
+    }
+
+    return NextResponse.json({ success: true, stored: true });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Subscription error';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -1,27 +1,44 @@
-"use client";
+'use client';
+
+import Link from 'next/link';
+import { getFeaturedGuides } from '@/data/guides';
+import { useMarketRegion } from '@/lib/useMarketRegion';
 
 export default function TrendingTicker() {
-  const trends = [
-    "🔥 Trending: Best Tech Deals on Amazon India",
-    "⚖️ Free Instant Legal & Flight Claim Auditor: ClaimPulse Engine",
-    "📈 Amazon Great Deals: Electronics up to 60% Off",
-    "⚡ Just Released: Apple M3 MacBook Air Review",
-    "💎 Most Bought Today: Anker Fast Power Banks",
-    "🚀 Flash Sale: Trending Home & Kitchen Bestsellers"
+  const { market } = useMarketRegion();
+  const featured = getFeaturedGuides();
+
+  const items = [
+    ...featured.map((guide) => ({
+      label: `${guide.shortName} (${market === 'IN' ? guide.indiaPriceRange : guide.globalPriceRange})`,
+      href: `/en/article/${guide.slug}`,
+    })),
+    {
+      label: 'India Electronics & Kitchen Guides (Amazon.in • Flipkart • Croma)',
+      href: '/en/category/smart-home',
+    },
+    {
+      label: 'Global Tech Benchmarks (Amazon • Best Buy • Walmart • eBay)',
+      href: '/en/category/computing',
+    },
   ];
 
   return (
-    <div className="w-full bg-[#030303] text-indigo-400 border-b border-white/5 py-1.5 overflow-hidden whitespace-nowrap relative z-[110]">
-      <div className="absolute top-0 left-0 w-24 h-full bg-gradient-to-r from-[#030303] to-transparent z-10"></div>
-      <div className="absolute top-0 right-0 w-24 h-full bg-gradient-to-l from-[#030303] to-transparent z-10"></div>
-      
-      <div className="inline-block animate-[ticker_30s_linear_infinite] hover:[animation-play-state:paused]">
-        {/* Render twice for seamless loop */}
-        {[...trends, ...trends].map((trend, i) => (
-          <span key={i} className="inline-flex items-center mx-8 text-xs font-black uppercase tracking-wider font-mono">
-            {trend}
-            <span className="mx-8 text-slate-700">•</span>
-          </span>
+    <div className="relative z-40 overflow-hidden whitespace-nowrap border-b border-white/5 bg-[#05070e] py-1.5 text-indigo-300">
+      <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-16 bg-gradient-to-r from-[#05070e] to-transparent" />
+      <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-16 bg-gradient-to-l from-[#05070e] to-transparent" />
+
+      <div className="inline-block animate-[ticker_35s_linear_infinite] hover:[animation-play-state:paused]">
+        {[...items, ...items].map((item, idx) => (
+          <Link
+            key={`${item.href}-${idx}`}
+            href={item.href}
+            suppressHydrationWarning
+            className="mx-6 inline-flex items-center text-xs font-semibold tracking-wide text-slate-300 transition-colors hover:text-indigo-300"
+          >
+            <span className="mr-2 h-1.5 w-1.5 rounded-full bg-indigo-400" />
+            {item.label}
+          </Link>
         ))}
       </div>
     </div>

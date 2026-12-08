@@ -1,49 +1,64 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
+import { searchCuratedGuides } from '@/data/guides';
+import { getSupabaseClient } from '@/lib/articles';
 
 export async function GET(request: NextRequest) {
-  if (!supabase) {
-    return NextResponse.json({ error: 'Supabase not configured' }, { status: 500 });
-  }
-
   const { searchParams } = new URL(request.url);
-  const query = searchParams.get('q');
+  const query = (searchParams.get('q') || '').trim();
 
-  if (!query) {
-    return NextResponse.json({ results: [] });
-  }
+  const curatedMatches = searchCuratedGuides(query, 6).map((guide) => ({
+    slug: guide.slug,
+    title: guide.title,
+    shortName: guide.shortName,
+    category: guide.category,
+    language: guide.language,
+    indiaPriceRange: guide.indiaPriceRange,
+    globalPriceRange: guide.globalPriceRange,
+  }));
 
-  try {
-    // Simple full-text or ILIKE search fallback
-    // Since we are matching raw user input (e.g. "cheap vlogging camera"), 
-    // we split by spaces and search for keywords in the title or content.
-    
-    // Convert "cheap vlogging camera" to "%cheap%vlogging%camera%" for a basic ILIKE match
-    // OR we can just use the built in textSearch if configured
-    
-    // Using ilike on title for a quick and fuzzy match.
-    // In production, pgvector embeddings would be ideal here.
-    const searchTerms = query.split(' ').filter(t => t.length > 2);
-    
-    let queryBuilder = supabase.from('articles').select('slug, title, category, language').limit(3);
-    
-    // If they typed something, search for it
-    if (searchTerms.length > 0) {
-        // Just use the first substantive keyword to find the best match
-        queryBuilder = queryBuilder.ilike('title', `%${searchTerms[0]}%`);
+  // Optional Supabase lookup with short timeout when database has additional items
+  const supabase = getSupabaseClient();
+  if (supabase && query.length >= 2) {
+    try {
+      const token = query.split(/\s+/).find((t) => t.length > 2) || query;
+      const queryPromise = Promise.resolve(
+        supabase
+          .from('articles')
+          .select('slug, title, category, language')
+          .ilike('title', `%${token}%`)
+          .limit(4)
+      );
+
+      const timeoutPromise = new Promise<{ data: null }>((resolve) =>
+        setTimeout(() => resolve({ data: null }), 1200)
+      );
+
+      const result = await Promise.race([queryPromise, timeoutPromise]);
+      const rows = (result.data || []) as Array<{
+        slug: string;
+        title: string;
+        category?: string;
+        language?: string;
+      }>;
+
+      const existingSlugs = new Set(curatedMatches.map((m) => m.slug));
+      for (const row of rows) {
+        if (row.slug && !existingSlugs.has(row.slug)) {
+          curatedMatches.push({
+            slug: row.slug,
+            title: row.title || row.slug,
+            shortName: row.title || row.slug,
+            category: row.category || 'Electronics',
+            language: row.language || 'en',
+            indiaPriceRange: '',
+            globalPriceRange: '',
+          });
+        }
+      }
+    } catch {
+      // Serve curated catalog matches gracefully if Supabase fails or exceeds quota
     }
-
-    const { data, error } = await queryBuilder;
-
-    if (error) throw error;
-
-    return NextResponse.json({ results: data });
-  } catch (error) {
-    console.error('Search API Error:', error);
-    return NextResponse.json({ error: 'Failed to search' }, { status: 500 });
   }
+
+  return NextResponse.json({ results: curatedMatches.slice(0, 8) });
 }

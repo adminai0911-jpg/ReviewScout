@@ -1,77 +1,54 @@
 import { NextResponse } from 'next/server';
+import { CATEGORY_META, getAllGuides, type CategorySlug } from '@/data/guides';
+import { SITE_CONFIG } from '@/lib/site';
 
-export async function GET() {
-  const host = 'review-scout-bbbc.vercel.app';
-  const key = 'reviewscout2026indexnowkey';
-  const keyLocation = `https://${host}/${key}.txt`;
+export async function GET(request: Request) {
+  const cronSecret = process.env.CRON_SECRET;
+  const authHeader = request.headers.get('authorization');
 
-  const PRODUCTS = [
-    "Sony WH-1000XM5", "Apple AirPods Max", "Bose QuietComfort Ultra", "Sennheiser Momentum 4", "Anker Soundcore Space Q45",
-    "Amazon Echo Dot", "Google Nest Hub", "Philips Hue Starter Kit", "Ring Video Doorbell", "iRobot Roomba j7+",
-    "DJI Mini 4 Pro", "GoPro HERO12 Black", "Sony ZV-E10", "Insta360 X3", "Canon EOS R50",
-    "MacBook Air M3", "iPad Pro 11-inch", "Microsoft Surface Pro 9", "Samsung Galaxy Tab S9", "Dell XPS 15",
-    "Apple Watch Series 9", "Garmin Fenix 7", "Oura Ring Gen3", "Whoop 4.0", "Fitbit Charge 6",
-    "Dyson V15 Detect", "Ninja Creami", "Breville Barista Express", "Instant Pot Duo", "Vitamix 5200"
+  // If CRON_SECRET is set in Vercel, enforce bearer authentication cleanly
+  if (cronSecret && authHeader && authHeader !== `Bearer ${cronSecret}`) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+
+  const siteUrl = new URL(SITE_CONFIG.url);
+  const host = siteUrl.hostname;
+  const key = SITE_CONFIG.indexNowKey;
+  const keyLocation = `${SITE_CONFIG.url}/${key}.txt`;
+
+  const urlList: string[] = [
+    `${SITE_CONFIG.url}/en`,
+    `${SITE_CONFIG.url}/en/about`,
+    `${SITE_CONFIG.url}/en/affiliate-disclosure`,
+    `${SITE_CONFIG.url}/en/privacy`,
+    ...(Object.keys(CATEGORY_META) as CategorySlug[]).map(
+      (cat) => `${SITE_CONFIG.url}/en/category/${cat}`
+    ),
+    ...getAllGuides().map((guide) => `${SITE_CONFIG.url}/en/article/${guide.slug}`),
   ];
-
-  const LOCATIONS = [
-    { city: "London", country: "United Kingdom", lang: "en" },
-    { city: "New York", country: "United States", lang: "en" },
-    { city: "Toronto", country: "Canada", lang: "en" },
-    { city: "Montreal", country: "Canada", lang: "fr" },
-    { city: "Mexico City", country: "Mexico", lang: "es" },
-    { city: "Berlin", country: "Germany", lang: "de" },
-    { city: "Paris", country: "France", lang: "fr" },
-    { city: "Rome", country: "Italy", lang: "it" },
-    { city: "Madrid", country: "Spain", lang: "es" },
-    { city: "Amsterdam", country: "Netherlands", lang: "nl" },
-    { city: "Mumbai", country: "India", lang: "hi" },
-    { city: "Chennai", country: "India", lang: "ta" },
-    { city: "Hyderabad", country: "India", lang: "te" },
-    { city: "Bengaluru", country: "India", lang: "kn" },
-    { city: "Tokyo", country: "Japan", lang: "ja" },
-    { city: "Sydney", country: "Australia", lang: "en" },
-    { city: "Singapore", country: "Singapore", lang: "en" },
-    { city: "Dubai", country: "United Arab Emirates", lang: "ar" },
-    { city: "São Paulo", country: "Brazil", lang: "pt" }
-  ];
-
-  const USE_CASES = ["for Commuting", "for Office Work", "for Home Use", "for Travel"];
-
-  const urlList: string[] = [];
-  PRODUCTS.forEach(p => {
-    LOCATIONS.forEach(l => {
-      USE_CASES.forEach(u => {
-        if (urlList.length < 200) {
-          const slug = `best-${p}-${u}-in-${l.city}-${l.country}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-          urlList.push(`https://${host}/${l.lang}/article/${slug}`);
-        }
-      });
-    });
-  });
 
   const payload = {
     host,
     key,
     keyLocation,
-    urlList
+    urlList,
   };
 
   try {
-    // Send to IndexNow API (Bing, Yandex, Seznam, Naver)
     const res = await fetch('https://api.indexnow.org/indexnow', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
     });
 
     return NextResponse.json({
-      success: true,
-      message: `Submitted ${urlList.length} pSEO URLs directly to Bing & Yandex IndexNow API!`,
+      success: res.ok,
+      message: `Submitted ${urlList.length} canonical URLs matching sitemap.xml to IndexNow.`,
       status: res.status,
-      submittedUrls: urlList.slice(0, 10)
+      submittedUrls: urlList,
     });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'IndexNow submission error';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

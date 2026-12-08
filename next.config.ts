@@ -1,15 +1,15 @@
-import type { NextConfig } from "next";
-import path from "path";
+import type { NextConfig } from 'next';
+import path from 'path';
 
 const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
   compiler: {
-    removeConsole: process.env.NODE_ENV === "production",
+    removeConsole: process.env.NODE_ENV === 'production',
   },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   turbopack: {
     root: path.resolve(__dirname),
@@ -17,20 +17,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/((?!api/).*)",
+        source: '/((?!api/).*)',
         headers: [
           {
-            key: "Cache-Control",
-            value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+            key: 'Cache-Control',
+            value: 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
           },
         ],
       },
       {
-        source: "/api/:path*",
+        source: '/api/:path*',
         headers: [
           {
-            key: "Cache-Control",
-            value: "no-store, max-age=0",
+            key: 'Cache-Control',
+            value: 'no-store, max-age=0',
           },
         ],
       },
