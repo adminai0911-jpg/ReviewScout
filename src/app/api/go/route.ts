@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { COUNTRY_AMAZON_STORE, SITE_CONFIG } from '@/lib/site';
+import { buildCuelinksUrl, COUNTRY_AMAZON_STORE, SITE_CONFIG } from '@/lib/site';
 
 const ALLOWED_REDIRECT_HOSTS = [
   'amazon.in',
@@ -22,6 +22,7 @@ const ALLOWED_REDIRECT_HOSTS = [
   'croma.com',
   'reliancedigital.in',
   'vijaysales.com',
+  'linksredirect.com',
   'go.redirectingat.com',
   'walmart.com',
   'bestbuy.com',
@@ -32,10 +33,61 @@ const ALLOWED_REDIRECT_HOSTS = [
   'apple.com',
 ];
 
+const CUELINKS_INDIA_MERCHANTS = [
+  'flipkart.com',
+  'croma.com',
+  'reliancedigital.in',
+  'vijaysales.com',
+];
+
+let cuelinksHealthCache: { ok: boolean; checkedAt: number } | null = null;
+const CUELINKS_TTL_MS = 10 * 60 * 1000;
+
+async function isCuelinksChannelLive(): Promise<boolean> {
+  if (!SITE_CONFIG.affiliates.cuelinksChannelId) return false;
+
+  const now = Date.now();
+  if (cuelinksHealthCache && now - cuelinksHealthCache.checkedAt < CUELINKS_TTL_MS) {
+    return cuelinksHealthCache.ok;
+  }
+
+  try {
+    const probeUrl = buildCuelinksUrl('https://www.flipkart.com');
+    const res = await fetch(probeUrl, {
+      method: 'GET',
+      redirect: 'manual',
+      headers: {
+        Referer: `${SITE_CONFIG.url}/en`,
+      },
+      signal: AbortSignal.timeout(1200),
+    });
+
+    const location = (res.headers.get('location') || '').toLowerCase();
+    const ok =
+      res.status >= 300 &&
+      res.status < 400 &&
+      Boolean(location) &&
+      !location.includes('cuelinks.com/broken-links');
+
+    cuelinksHealthCache = { ok, checkedAt: now };
+    return ok;
+  } catch {
+    cuelinksHealthCache = { ok: false, checkedAt: now };
+    return false;
+  }
+}
+
 function isAllowedHost(hostname: string): boolean {
   const clean = hostname.toLowerCase();
   return ALLOWED_REDIRECT_HOSTS.some(
     (allowed) => clean === allowed || clean.endsWith(`.${allowed}`)
+  );
+}
+
+function isCuelinksEligibleHost(hostname: string): boolean {
+  const clean = hostname.toLowerCase();
+  return CUELINKS_INDIA_MERCHANTS.some(
+    (merchant) => clean === merchant || clean.endsWith(`.${merchant}`)
   );
 }
 
@@ -48,7 +100,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
-  // Country preference: explicit query toggle (?region=IN|GLOBAL) > Vercel Geo header > India-first default
   const detectedCountry = (
     request.headers.get('x-vercel-ip-country') ||
     request.headers.get('cf-ipcountry') ||
@@ -73,6 +124,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL('/', request.url));
     }
 
+    // 1. Direct Amazon routing (keeps inamazon0f2-21 intact and prevents aggregator interception)
     if (urlObj.hostname.includes('amazon.')) {
       const storeConfig =
         COUNTRY_AMAZON_STORE[targetCountry] ||
@@ -85,8 +137,23 @@ export async function GET(request: NextRequest) {
       if (storeConfig.tag) {
         urlObj.searchParams.set('tag', storeConfig.tag);
       } else {
-        // Do not send Amazon.in tag to non-India stores where it does not credit cleanly
         urlObj.searchParams.delete('tag');
+      }
+
+      return NextResponse.redirect(urlObj.toString(), {
+        status: 302,
+        headers: { 'Cache-Control': 'no-store, max-age=0' },
+      });
+    }
+
+    // 2. India non-Amazon stores: route through Cuelinks (305609) once channel is verified active,
+    // otherwise safely forward straight to Flipkart/Croma/Reliance instead of cuelinks.com/broken-links
+    if (isCuelinksEligibleHost(urlObj.hostname)) {
+      if (await isCuelinksChannelLive()) {
+        return NextResponse.redirect(buildCuelinksUrl(urlObj.toString()), {
+          status: 302,
+          headers: { 'Cache-Control': 'no-store, max-age=0' },
+        });
       }
     }
 

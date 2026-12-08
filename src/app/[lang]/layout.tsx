@@ -136,6 +136,26 @@ export default async function RootLayout({
           strategy="afterInteractive"
           src={`https://s.skimresources.com/js/${SITE_CONFIG.affiliates.skimlinksId}.skimlinks.js`}
         />
+
+        {SITE_CONFIG.affiliates.cuelinksChannelId && (
+          <Script
+            id="cuelinks-init"
+            strategy="afterInteractive"
+            dangerouslySetInnerHTML={{
+              __html: `
+                window.cId = '${SITE_CONFIG.affiliates.cuelinksChannelId}';
+                var cId = '${SITE_CONFIG.affiliates.cuelinksChannelId}';
+                (function(d, t) {
+                  var s = d.createElement(t);
+                  s.type = 'text/javascript';
+                  s.async = true;
+                  s.src = 'https://cdn0.cuelinks.com/js/cuelinksv2.js';
+                  d.getElementsByTagName('body')[0].appendChild(s);
+                }(document, 'script'));
+              `,
+            }}
+          />
+        )}
       </body>
     </html>
   );

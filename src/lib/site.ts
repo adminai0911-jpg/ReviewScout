@@ -22,6 +22,7 @@ export const SITE_CONFIG = {
     amazonJpTag: process.env.NEXT_PUBLIC_AMAZON_JP_TAG || '',
     amazonAuTag: process.env.NEXT_PUBLIC_AMAZON_AU_TAG || '',
     skimlinksId: process.env.NEXT_PUBLIC_SKIMLINKS_ID || '307054X1795329',
+    cuelinksChannelId: process.env.NEXT_PUBLIC_CUELINKS_CID || '305609',
     earnkaroId: process.env.NEXT_PUBLIC_EARNKARO_ID || '5476200',
   },
 } as const;
@@ -44,6 +45,10 @@ export const COUNTRY_AMAZON_STORE: Record<string, { host: string; tag: string }>
 
 export function buildSkimlinksUrl(destinationUrl: string): string {
   return `https://go.redirectingat.com/?id=${SITE_CONFIG.affiliates.skimlinksId}&url=${encodeURIComponent(destinationUrl)}`;
+}
+
+export function buildCuelinksUrl(destinationUrl: string): string {
+  return `https://linksredirect.com?cid=${SITE_CONFIG.affiliates.cuelinksChannelId}&source=js&url=${encodeURIComponent(destinationUrl)}`;
 }
 
 export function buildGoUrl(targetUrl: string, market?: MarketMode): string {
