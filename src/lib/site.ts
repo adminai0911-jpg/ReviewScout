@@ -11,7 +11,7 @@ export const SITE_CONFIG = {
   indexNowKey: 'reviewscout2026indexnowkey',
   oneLinkAdInstanceId: process.env.NEXT_PUBLIC_AMAZON_ONELINK_ID || '',
   affiliates: {
-    amazonInTag: process.env.NEXT_PUBLIC_AMAZON_IN_TAG || 'inamazon0f2-21',
+    amazonInTag: process.env.NEXT_PUBLIC_AMAZON_IN_TAG || 'inamazon0f321-21',
     amazonUsTag: process.env.NEXT_PUBLIC_AMAZON_US_TAG || '',
     amazonUkTag: process.env.NEXT_PUBLIC_AMAZON_UK_TAG || '',
     amazonCaTag: process.env.NEXT_PUBLIC_AMAZON_CA_TAG || '',

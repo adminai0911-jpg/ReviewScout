@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { buildAmazonSearchUrl, buildGoUrl } from '@/lib/site';
 
 interface CouponRevealerProps {
   productName: string;
@@ -8,10 +9,11 @@ interface CouponRevealerProps {
 
 export default function CouponRevealer({ productName }: CouponRevealerProps) {
   const [revealed, setRevealed] = useState(false);
-  
-  const affiliateId = "inamazon0f2-21";
-  const rawAmazonUrl = `https://www.amazon.in/s?k=${encodeURIComponent(productName || "best products")}&tag=${affiliateId}`;
-  const affiliateUrl = `/api/go?url=${encodeURIComponent(rawAmazonUrl)}`;
+
+  const affiliateUrl = buildGoUrl(
+    buildAmazonSearchUrl(productName || 'best products', 'IN'),
+    'IN'
+  );
 
   const handleReveal = () => {
     // Drop the affiliate cookie in a new tab

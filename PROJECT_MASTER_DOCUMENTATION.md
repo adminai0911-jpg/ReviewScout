@@ -43,7 +43,7 @@ All outbound links in body text and the live comparison table route through `/ap
 
 | # | Retailer / Network | Target Market | Verified Tracking ID | Integration Mechanism |
 |---|--------------------|---------------|----------------------|-----------------------|
-| 1 | **Amazon** | Global | `inamazon0f2-21` | Geo-Router domain rewrite (`.com`, `.co.uk`, `.in`, `.de`, etc.) |
+| 1 | **Amazon** | Global | `inamazon0f321-21` | Geo-Router domain rewrite (`.com`, `.co.uk`, `.in`, `.de`, etc.) |
 | 2 | **Etsy** | Custom / Handmade | Awin ID: `3003527` | Awin Deep Link Generator (Merchant `6220`) |
 | 3 | **DHgate / B2B** | Wholesale Hardware | ShareASale ID: `3003527` | ShareASale Universal Search (Merchant `42409`) |
 | 4 | **Digistore24** | Digital Courses / AI | `adminai091181b6` | Offer ID `299134` (Tube Mastery - 50%+ Commission) |

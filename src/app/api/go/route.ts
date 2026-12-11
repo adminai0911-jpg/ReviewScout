@@ -124,7 +124,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL('/', request.url));
     }
 
-    // 1. Direct Amazon routing (keeps inamazon0f2-21 intact and prevents aggregator interception)
+    // 1. Direct Amazon routing (keeps inamazon0f321-21 intact and prevents aggregator interception)
     if (urlObj.hostname.includes('amazon.')) {
       const storeConfig =
         COUNTRY_AMAZON_STORE[targetCountry] ||
